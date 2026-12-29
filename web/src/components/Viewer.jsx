@@ -8,6 +8,14 @@ const VIEWPORTS = [
   { id: "mobile", icon: Smartphone, label: "Mobile", width: "375px" },
 ];
 
+function parseOrigin(url) {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 function Viewer({ siteUrl, path, apiBase }) {
   const [viewport, setViewport] = useState("desktop");
   const [iframeKey, setIframeKey] = useState(0);
@@ -27,6 +35,7 @@ function Viewer({ siteUrl, path, apiBase }) {
         const res = await fetch(
           `${apiBase}/api/v1/heatmap?url=${encodeURIComponent(fullUrl)}`,
         );
+        if (!res.ok) throw new Error("Failed to load heatmap");
         const data = await res.json();
         if (!cancelled) setClicks(data.clicks || []);
       } catch {
@@ -56,6 +65,11 @@ function Viewer({ siteUrl, path, apiBase }) {
   }, []);
 
   const activeViewport = VIEWPORTS.find((v) => v.id === viewport);
+  const previewOrigin = parseOrigin(siteUrl);
+  // Cross-origin previews need their own origin to load modules and use storage.
+  const sandbox = previewOrigin && previewOrigin !== window.location.origin
+    ? "allow-scripts allow-same-origin"
+    : "allow-scripts";
 
   return (
     <main className="flex flex-1 flex-col overflow-hidden bg-slate-100">
@@ -96,7 +110,7 @@ function Viewer({ siteUrl, path, apiBase }) {
 
       <div className="flex flex-1 items-start justify-center overflow-auto p-6">
         <div
-          className="relative h-full overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-black/5 transition-all duration-300"
+          className="relative h-full overflow-hidden rounded-lg bg-white shadow-lg ring-1 ring-black/5 transition-[width] duration-300"
           ref={containerRef}
           style={{ width: activeViewport.width, maxWidth: "100%" }}
         >
@@ -104,6 +118,7 @@ function Viewer({ siteUrl, path, apiBase }) {
             className="h-full w-full border-none"
             key={iframeKey}
             ref={iframeRef}
+            sandbox={sandbox}
             src={siteUrl}
             title="Site preview"
           />

@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@heroui/react";
 import {
   Flame,
@@ -13,8 +13,8 @@ import {
   Check,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-
-const API_BASE = "http://localhost:8000";
+import { useWebsiteData } from "../useWebsiteData";
+import { API_BASE } from "../api";
 
 function getScriptTag(siteId) {
   return `<script
@@ -94,7 +94,9 @@ function AddWebsiteDialog({ open, onClose, token, onCreated }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       {/* Backdrop */}
-      <div
+      <button
+        type="button"
+        aria-label="Close dialog"
         className="absolute inset-0 bg-black/40"
         onClick={handleClose}
       />
@@ -106,6 +108,7 @@ function AddWebsiteDialog({ open, onClose, token, onCreated }) {
             {step === "form" ? "Add Website" : "Install Tracking Script"}
           </h2>
           <button
+            aria-label="Close dialog"
             className="rounded-md p-1 text-slate-400 hover:text-slate-600"
             onClick={handleClose}
           >
@@ -122,10 +125,11 @@ function AddWebsiteDialog({ open, onClose, token, onCreated }) {
             )}
 
             <div className="mb-4">
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="website-name" className="mb-1.5 block text-sm font-medium text-slate-700">
                 Website Name
               </label>
               <input
+                id="website-name"
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-slate-300"
                 onChange={(e) => setName(e.target.value)}
                 placeholder="My Website"
@@ -136,10 +140,11 @@ function AddWebsiteDialog({ open, onClose, token, onCreated }) {
             </div>
 
             <div className="mb-6">
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="website-url" className="mb-1.5 block text-sm font-medium text-slate-700">
                 Website URL
               </label>
               <input
+                id="website-url"
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-700 outline-none placeholder:text-slate-400 focus:border-slate-300"
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://example.com"
@@ -209,29 +214,9 @@ function AddWebsiteDialog({ open, onClose, token, onCreated }) {
 /* ── Dashboard Page ── */
 export default function DashboardPage() {
   const { user, token, logout } = useAuth();
-  const navigate = useNavigate();
-  const [websites, setWebsites] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
-
-  const fetchWebsites = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}/api/v1/websites`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        setWebsites(await res.json());
-      }
-    } catch {
-      /* ignore */
-    } finally {
-      setLoading(false);
-    }
-  }, [token]);
-
-  useEffect(() => {
-    fetchWebsites();
-  }, [fetchWebsites]);
+  const { data, setData: setWebsites, loading, refresh } = useWebsiteData(token);
+  const websites = data ?? [];
 
   async function handleDelete(websiteId) {
     try {
@@ -304,9 +289,8 @@ export default function DashboardPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {websites.map((site) => (
               <div
-                className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md"
+                className="group relative rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-slate-300 hover:shadow-md"
                 key={site.id}
-                onClick={() => navigate(`/site/${site.id}`)}
               >
                 <div className="mb-3 flex items-start justify-between">
                   <div className="flex items-center gap-2.5">
@@ -315,16 +299,15 @@ export default function DashboardPage() {
                     </span>
                     <div className="min-w-0">
                       <h3 className="truncate text-sm font-semibold text-slate-900">
-                        {site.name}
+                        <Link to={`/site/${site.id}`} className="after:absolute after:inset-0">
+                          {site.name}
+                        </Link>
                       </h3>
                     </div>
                   </div>
                   <button
-                    className="shrink-0 rounded-md p-1.5 text-slate-300 opacity-0 transition hover:bg-red-50 hover:text-red-500 group-hover:opacity-100"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDelete(site.id);
-                    }}
+                    className="relative shrink-0 rounded-md p-1.5 text-slate-300 opacity-0 transition hover:bg-red-50 hover:text-red-500 focus-visible:opacity-100 group-hover:opacity-100"
+                    onClick={() => handleDelete(site.id)}
                     title="Delete website"
                   >
                     <Trash2 className="size-3.5" />
@@ -348,7 +331,7 @@ export default function DashboardPage() {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         token={token}
-        onCreated={fetchWebsites}
+        onCreated={refresh}
       />
     </div>
   );

@@ -50,12 +50,13 @@ export default function LoginPage() {
           )}
 
           <div className="mb-4">
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
               Email
             </label>
             <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
               <Mail className="size-4 shrink-0 text-slate-400" />
               <input
+                id="email"
                 className="w-full border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -67,12 +68,13 @@ export default function LoginPage() {
           </div>
 
           <div className="mb-6">
-            <label className="mb-1.5 block text-sm font-medium text-slate-700">
+            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
               Password
             </label>
             <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5">
               <Lock className="size-4 shrink-0 text-slate-400" />
               <input
+                id="password"
                 className="w-full border-none bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"

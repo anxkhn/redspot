@@ -4,12 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import { products } from "./products.js";
 
-const formatPrice = (price) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(price);
+const formatPrice = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+}).format;
 
 function getProductFromHash() {
   const match = window.location.hash.match(/^#\/product\/(.+)$/);

@@ -29,7 +29,6 @@ function HeatmapCanvas({ clicks, containerRef, metrics, onWheel }) {
 
     // Scale factor: map from the original doc coordinates to the iframe's current viewport
     const scaleX = width / (metrics.docWidth || width);
-    const scaleY = height / (metrics.docHeight || height);
     // Use uniform scale based on width to preserve aspect ratio
     const scale = scaleX;
 
